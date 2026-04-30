@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlatform - Acesso</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/styles.css" rel="stylesheet">
+    <style>
+        body, html { height: 100%; margin: 0; padding: 0; overflow: hidden; background-color: var(--dark-bg); }
+        .login-container { display: flex; height: 100vh; }
+        .login-left {
+            flex: 1; display: none; flex-direction: column; justify-content: center; padding: 4rem;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(76, 201, 240, 0.05));
+            position: relative; overflow: hidden;
+        }
+        @media (min-width: 992px) { .login-left { display: flex; } }
+        
+        .particles { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 0; pointer-events: none;}
+        .particle { position: absolute; border-radius:50%; background:var(--primary-color); opacity: 0.3; animation: float 10s infinite ease-in-out alternate; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1); } 100% { transform: translateY(-50px) scale(1.5); } }
+
+        .login-right {
+            flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem;
+            z-index: 1; background: var(--dark-bg); box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+        }
+        .form-card { width: 100%; max-width: 480px; }
+        
+        .role-selector-card { border: 2px solid transparent; cursor: pointer; transition: all 0.2s ease; border-radius: 12px; background: var(--card-bg); padding: 1.5rem;text-align:center;}
+        .role-selector-card:hover { border-color: var(--primary-color); transform: translateY(-3px); }
+        .role-selector-card i { font-size: 3rem; color: var(--success-color); margin-bottom: 1rem; display: block; }
+        
+        .fade-view { display: none; animation: fadeIn 0.4s ease forwards; }
+        .fade-view.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999"></div>
+
+    <div class="login-container">
+        <!-- Lado Esquerdo -->
+        <div class="login-left text-white">
+            <div class="particles">
+                <div class="particle" style="width:50px;height:50px;left:10%;top:20%;animation-duration:8s;"></div>
+                <div class="particle" style="width:80px;height:80px;left:70%;top:60%;animation-duration:12s;background:var(--success-color)"></div>
+                <div class="particle" style="width:30px;height:30px;left:40%;top:80%;animation-duration:6s;"></div>
+            </div>
+            
+            <div style="z-index: 1;">
+                <h1 class="display-4 fw-bold mb-4"><i class="bi bi-mortarboard-fill me-3 text-primary"></i>EduPlatform</h1>
+                <h3 class="fw-light mb-5">Aprenda sem limites.</h3>
+                
+                <ul class="list-unstyled lead">
+                    <li class="mb-4 d-flex align-items-center">
+                        <i class="bi bi-rocket-takeoff-fill text-success me-3 fs-3"></i>
+                        Acelere sua carreira na tecnologia.
+                    </li>
+                    <li class="mb-4 d-flex align-items-center">
+                        <i class="bi bi-laptop text-primary me-3 fs-3"></i>
+                        Acesse em qualquer lugar.
+                    </li>
+                    <li class="mb-4 d-flex align-items-center">
+                        <i class="bi bi-patch-check-fill text-warning me-3 fs-3"></i>
+                        Certificados válidos e reconhecidos.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Lado Direito -->
+        <div class="login-right">
+            <div class="form-card text-white">
+                
+                <!-- View: LOGIN -->
+                <div id="view-login" class="fade-view active">
+                    <div class="text-center mb-5">
+                        <div class="d-lg-none display-5 fw-bold text-primary mb-3"><i class="bi bi-mortarboard-fill me-2"></i>EduPlatform</div>
+                        <h2>Faça seu Login</h2>
+                        <p class="text-muted">Seja bem vindo de volta!</p>
+                    </div>
+
+                    <form id="form-login" onsubmit="handleLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="login-email" required>
+                        </div>
+                        <div class="mb-4 position-relative">
+                            <label class="form-label">Senha</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control border-end-0" id="login-senha" required>
+                                <span class="input-group-text bg-dark border-start-0" id="eye-icon" style="cursor:pointer;" onclick="togglePassword('login-senha')">
+                                    <i class="bi bi-eye"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-4 fw-bold p-3">Entrar <i class="bi bi-arrow-right ms-2"></i></button>
+                    </form>
+
+                    <div class="text-center">
+                        <p>Não tem conta? <a href="#" onclick="switchAuthView('role')" class="text-success text-decoration-none fw-bold">Cadastre-se</a></p>
+                    </div>
+
+                    <div class="card bg-dark border-secondary p-3 mt-4 text-center">
+                        <p class="small text-muted mb-2">Contas de Demonstração (Seed):</p>
+                        <ul class="list-unstyled small mb-3">
+                            <li><strong>Admin:</strong> admin@eduplatform.com / admin123</li>
+                            <li><strong>Instrutor:</strong> maria@email.com / 123456</li>
+                            <li><strong>Estudante:</strong> joao@email.com / 123456</li>
+                        </ul>
+                        <button onclick="window.resetDB()" class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-arrow-clockwise me-1"></i>Resetar Banco de Dados Local</button>
+                    </div>
+                </div>
+
+                <!-- View: ROLE SELECTION -->
+                <div id="view-role" class="fade-view">
+                    <div class="text-center mb-4">
+                        <h2>Escolha seu perfil</h2>
+                        <p class="text-muted">Como você deseja usar a plataforma?</p>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="role-selector-card" onclick="switchAuthView('estudante')">
+                                <i class="bi bi-backpack"></i>
+                                <h5 class="fw-bold">Estudante</h5>
+                                <p class="small text-muted mb-0">Acessar os cursos.</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="role-selector-card" onclick="switchAuthView('instrutor')">
+                                <i class="bi bi-easel"></i>
+                                <h5 class="fw-bold">Instrutor</h5>
+                                <p class="small text-muted mb-0">Criar maravilhas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="#" onclick="switchAuthView('login')" class="text-muted text-decoration-none">&larr; Voltar para Login</a>
+                    </div>
+                </div>
+
+                <!-- View: CADASTRO ESTUDANTE -->
+                <div id="view-estudante" class="fade-view">
+                    <div class="mb-4">
+                        <h2><i class="bi bi-backpack me-2 text-primary"></i>Criar Conta (Estudante)</h2>
+                    </div>
+                    <form id="form-estudante" onsubmit="handleRegistro(event, 'estudante')">
+                        <div class="mb-3">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="estudante-nome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="estudante-email" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Senha</label>
+                                <input type="password" class="form-control" id="estudante-senha" required minlength="6">
+                            </div>
+                            <div class="col-6 mb-4">
+                                <label class="form-label">Confirme a Senha</label>
+                                <input type="password" class="form-control" id="estudante-senha-conf" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3 fw-bold p-3">Registrar como Estudante</button>
+                    </form>
+                    <div class="text-center">
+                        <a href="#" onclick="switchAuthView('role')" class="text-muted text-decoration-none">&larr; Voltar</a>
+                    </div>
+                </div>
+
+                <!-- View: CADASTRO INSTRUTOR -->
+                <div id="view-instrutor" class="fade-view">
+                    <div class="mb-4">
+                        <h2><i class="bi bi-easel me-2 text-success"></i>Solicitar Acesso (Instrutor)</h2>
+                    </div>
+                    <form id="form-instrutor" onsubmit="handleRegistro(event, 'instrutor')">
+                        <div class="mb-3">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="instrutor-nome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="instrutor-email" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Senha</label>
+                                <input type="password" class="form-control" id="instrutor-senha" required minlength="6">
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Confirme</label>
+                                <input type="password" class="form-control" id="instrutor-senha-conf" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Experiência Profissional</label>
+                            <textarea class="form-control" id="instrutor-bio" rows="2" placeholder="Sua experiência como educador..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 mb-3 fw-bold p-3">Enviar Solicitação</button>
+                    </form>
+                    <div class="text-center">
+                        <a href="#" onclick="switchAuthView('role')" class="text-muted text-decoration-none">&larr; Voltar</a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script Inline Logic -->
+    <script type="module">
+        import { isLoggedIn, login, registrar } from './js/auth.js';
+        import { DB, saveDB, generateId } from './js/data.js';
+        import { Usuario, Notificacao } from './js/models.js';
+        import { showToast } from './js/toast.js';
+
+        // Check Redirect
+        if (isLoggedIn()) {
+            window.location.href = 'index.html';
+        }
+
+        window.switchAuthView = (viewId) => {
+            document.querySelectorAll('.fade-view').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+        };
+
+        window.togglePassword = (id) => {
+            const input = document.getElementById(id);
+            if(input.type === 'password') { input.type = 'text'; }
+            else { input.type = 'password'; }
+        };
+
+        window.handleLogin = (e) => {
+            e.preventDefault();
+            const em = document.getElementById('login-email').value;
+            const pw = document.getElementById('login-senha').value;
+            
+            const session = login(em, pw);
+            if (session) {
+                showToast('Login realizado com sucesso!', 'success');
+                setTimeout(()=> window.location.href = 'index.html', 1000);
+            } else {
+                showToast('Email ou Senha Incorretos.', 'error');
+            }
+        };
+
+        window.handleRegistro = (e, roleType) => {
+            e.preventDefault();
+            const nome = document.getElementById(roleType+'-nome').value;
+            const email = document.getElementById(roleType+'-email').value;
+            const senha = document.getElementById(roleType+'-senha').value;
+            const conf = document.getElementById(roleType+'-senha-conf').value;
+
+            if (senha !== conf) {
+                showToast('As senhas não coincidem.', 'error');
+                return;
+            }
+
+            try {
+                let novoUsuario;
+                const idU = generateId('usuarios');
+                const dt = new Date().toISOString();
+
+                if (roleType === 'estudante') {
+                    // status: ativo
+                    novoUsuario = new Usuario(idU, nome, email, senha, dt, 'estudante', 'ativo', '', '', '');
+                    registrar(novoUsuario);
+                    showToast('Conta criada com sucesso! Faça login.', 'success');
+                    switchAuthView('login');
+                } else {
+                    // instrutor - status: pendente
+                    const bio = document.getElementById('instrutor-bio').value;
+                    novoUsuario = new Usuario(idU, nome, email, senha, dt, 'instrutor', 'pendente', bio, '', '');
+                    registrar(novoUsuario);
+                    
+                    // Notificacao for admin
+                    if (!DB.notificacoes) DB.notificacoes = [];
+                    DB.notificacoes.push(new Notificacao(
+                        generateId('notificacoes'),
+                        'Nova Solicitação de Instrutor',
+                        `${nome} solicitou aprovação como instrutor.`,
+                        'aprovar_instrutor',
+                        false,
+                        dt,
+                        { idUsuario: idU }
+                    ));
+                    saveDB(DB);
+
+                    showToast('Solicitação enviada ao administrador! Aguarde.', 'warning');
+                    switchAuthView('login');
+                }
+                e.target.reset();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        };
+
+    </script>
+</body>
+</html>

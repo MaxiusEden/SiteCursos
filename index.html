@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlatform</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999"></div>
+
+    <div id="app-wrapper" style="display:none">
+        
+        <!-- Tela "Aguardando Aprovação" para Instrutor Pendente -->
+        <div id="view-pendente" class="pending-screen" style="display:none">
+            <i class="bi bi-hourglass-split mb-4"></i>
+            <h2>Aguardando Aprovação</h2>
+            <p class="text-muted lead">O administrador está revisando o seu perfil. Você será notificado quando sua conta estiver ativada.</p>
+            <button onclick="app.doLogout()" class="btn btn-outline-light mt-4">Sair da Conta</button>
+        </div>
+
+        <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="main-navbar" style="display:none">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#" onclick="app.switchView('dashboard')">
+                    <i class="bi bi-mortarboard-fill me-2 bg-gradient"></i>EduPlatform
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <!-- Itens visíveis via app.js role setup -->
+                        <li class="nav-item" id="nav-item-dashboard" style="display:none">
+                            <a class="nav-link nav-view-link active" href="#" onclick="app.switchView('dashboard')">
+                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-catalogo" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('catalogo')">
+                                <i class="bi bi-grid-3x3-gap me-2"></i>Catálogo de Cursos
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-meuscursos" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('dashboard')">
+                                <i class="bi bi-collection-play me-2"></i>Meus Cursos
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-categorias" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('categorias')">
+                                <i class="bi bi-grid me-2"></i>Categorias & Trilhas
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-cursos" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('cursos')">
+                                <i class="bi bi-play-btn me-2"></i>Cursos & Conteúdo
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-usuarios" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('usuarios')">
+                                <i class="bi bi-people me-2"></i>Usuários & Matrículas
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-financeiro" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('financeiro')">
+                                <i class="bi bi-cash-stack me-2"></i>Financeiro
+                            </a>
+                        </li>
+                        <li class="nav-item" id="nav-item-perfil" style="display:none">
+                            <a class="nav-link nav-view-link" href="#" onclick="app.switchView('perfil')">
+                                <i class="bi bi-person-circle me-2"></i>Meu Perfil
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Notificações e Usuário -->
+                    <ul class="navbar-nav align-items-center">
+                        <li class="nav-item position-relative me-3" id="nav-item-notificacoes" style="display:none">
+                            <a class="nav-link text-warning" href="#" onclick="app.switchView('dashboard')">
+                                <i class="bi bi-bell-fill fs-5"></i>
+                                <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" id="badge-notificacoes" style="display:none">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item d-flex text-white align-items-center mt-3 mt-lg-0">
+                            <div class="avatar-circle me-2 d-flex align-items-center justify-content-center" id="nav-avatar">U</div>
+                            <small id="nav-username">Usuário</small>
+                            <button onclick="app.doLogout()" class="btn btn-sm btn-outline-secondary ms-3">
+                                <i class="bi bi-box-arrow-right me-1"></i>Sair
+                            </button>
+                        </li>
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="container mt-4 mb-5" id="main-content" style="display:none">
+            
+            <!-- View: Dashboard (Dinâmico por Role) -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0" id="dash-title">Visão Geral</h2>
+                </div>
+                
+                <!-- Metrics Grid -->
+                <div class="row g-4" id="dash-metrics-container">
+                    <!-- Gerado via app.js dependendo da role -->
+                </div>
+
+                <!-- Painel Config: Admin -> Aprovação de Instrutores -->
+                <section id="painel-solicitacoes" class="mt-5" style="display:none">
+                    <h5 class="section-title"><i class="bi bi-bell-fill me-2 text-warning"></i>Solicitações de Instrutores e Alertas</h5>
+                    <div id="lista-solicitacoes" class="mt-3"></div>
+                </section>
+
+                <div class="row mt-5 g-4" id="dash-recent-activity">
+                    <div class="col-md-6">
+                        <div class="card p-4 h-100 border-secondary">
+                            <h5 class="card-title"><i class="bi bi-journal-plus me-2 text-primary"></i>Meus Cursos Recentes</h5>
+                            <ul class="list-group list-group-flush mt-3 bg-transparent" id="last-courses-list">
+                                <p class="text-muted small">Nenhum registro ainda.</p>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Catálogo (Estudante) -->
+            <section id="view-catalogo" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Catálogo de Cursos</h2>
+                </div>
+
+                <!-- Filtros -->
+                <div class="filtros-catalogo">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="filtro-busca" placeholder="Buscar cursos por título..." oninput="app.renderCatalogo()">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="filtro-categoria" onchange="app.renderCatalogo()">
+                                <!-- Options populated via JS -->
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filtro-nivel" onchange="app.renderCatalogo()">
+                                <option value="">Todos os Níveis</option>
+                                <option value="Iniciante">Iniciante</option>
+                                <option value="Intermediário">Intermediário</option>
+                                <option value="Avançado">Avançado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4" id="catalogo-list-container">
+                    <!-- Cursos inseridos via JS (renderCatalogo) -->
+                </div>
+            </section>
+
+            <!-- View: Categorias & Trilhas -->
+            <section id="view-categorias" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Categorias e Trilhas</h2>
+                    <div>
+                        <button class="btn btn-primary me-2" onclick="app.openModal('modalNovaCategoria')"><i class="bi bi-folder-plus me-2"></i>Nova Categoria</button>
+                        <button class="btn btn-primary" onclick="app.openModal('modalNovaTrilha')"><i class="bi bi-map me-2"></i>Nova Trilha</button>
+                    </div>
+                </div>
+                <!-- Tables Container -->
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title mb-3">Gerenciar Categorias</h5>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover">
+                                    <thead><tr><th>ID</th><th>Nome</th><th>Ações</th></tr></thead>
+                                    <tbody id="table-body-categorias"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3">
+                            <h5 class="card-title mb-3">Gerenciar Trilhas</h5>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover">
+                                    <thead><tr><th>ID</th><th>Título</th><th>Categoria</th></tr></thead>
+                                    <tbody id="table-body-trilhas"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Cursos & Conteúdo (Gerencial) -->
+            <section id="view-cursos" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Gestão de Cursos</h2>
+                    <button class="btn btn-primary" onclick="app.openModal('modalNovoCurso')"><i class="bi bi-plus-circle me-2"></i>Novo Curso</button>
+                </div>
+                <div class="row g-4" id="cursos-list-container">
+                    <!-- Courses injected via JS -->
+                </div>
+            </section>
+
+            <!-- View: Curso Detalhe (Expandida) -->
+            <section id="view-curso-detalhe" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <button class="btn btn-sm btn-secondary" onclick="app.goBack()"><i class="bi bi-arrow-left"></i> Voltar</button>
+                    <button class="btn btn-primary" id="btn-add-modulo" onclick="app.openModal('modalNovoModulo')" style="display:none"><i class="bi bi-collection me-2"></i>Adicionar Módulo</button>
+                </div>
+
+                <div id="curso-hero-container"></div>
+                
+                <ul class="nav nav-tabs mt-4 mb-3 border-secondary" id="cursoTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active bg-dark border-secondary text-primary border-bottom-0" id="conteudo-tab" data-bs-toggle="tab" data-bs-target="#conteudo-curso" type="button">Conteúdo do Curso</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link bg-dark text-white border-secondary" id="instrutor-tab" data-bs-toggle="tab" data-bs-target="#sobre-instrutor" type="button">Sobre o Instrutor</button>
+                    </li>
+                </ul>
+                <div class="tab-content border border-top-0 border-secondary p-3 rounded-bottom bg-dark shadow-sm">
+                    <div class="tab-pane fade show active" id="conteudo-curso" role="tabpanel">
+                        <div class="accordion accordion-flush bg-dark" id="modulos-accordion">
+                            <!-- Accordion populated by JS -->
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="sobre-instrutor" role="tabpanel">
+                        <div id="instrutor-detalhe-container"></div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- View: Usuários & Matrículas -->
+            <section id="view-usuarios" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Usuários & Acessos</h2>
+                    <button class="btn btn-primary" onclick="app.openModal('modalNovoUsuario')"><i class="bi bi-person-plus me-2"></i>Novo Usuário</button>
+                </div>
+
+                <div class="card p-3 mb-4">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead><tr><th>ID</th><th>Nome</th><th>Papel</th><th>Status</th><th>Ações</th></tr></thead>
+                            <tbody id="table-body-usuarios"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Meu Perfil -->
+            <section id="view-perfil" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Meu Perfil</h2>
+                </div>
+
+                <div class="card p-4 mb-4 text-white overflow-hidden position-relative" id="perfil-header-card" style="border:none; border-radius: 12px;">
+                    <i class="bi bi-person-vcard position-absolute" style="font-size: 8rem; right: -20px; top: -30px; opacity: 0.2;"></i>
+                    <div class="d-flex align-items-center position-relative z-1">
+                        <div class="avatar-circle avatar-lg me-3 d-flex align-items-center justify-content-center bg-white" id="perfil-avatar">U</div>
+                        <div>
+                            <h3 id="perfil-nome" class="mb-0 fw-bold">Carregando...</h3>
+                            <span id="perfil-role-badge" class="badge mt-2">...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perfil Stats specific to Role -->
+                <div class="row g-4 mb-4" id="perfil-stats-container"></div>
+
+                <ul class="nav nav-tabs border-secondary">
+                    <li class="nav-item">
+                        <button class="nav-link active bg-dark text-primary border-bottom-0" data-bs-toggle="tab" data-bs-target="#tab-perf-infos">Inf. Pessoais</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link bg-dark text-white border-secondary" data-bs-toggle="tab" data-bs-target="#tab-perf-sec">Segurança</button>
+                    </li>
+                </ul>
+                <div class="tab-content border border-secondary border-top-0 p-3 rounded-bottom bg-dark">
+                    <div class="tab-pane fade show active" id="tab-perf-infos">
+                        <form id="form-perfil-edit" onsubmit="app.handlePerfilEdit(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Nome Completo</label>
+                                <input type="text" class="form-control" id="perf-nome" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Mini Biografia</label>
+                                <textarea class="form-control" id="perf-bio" rows="3"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Salvar Alterações</button>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="tab-perf-sec">
+                        <form id="form-perfil-senha" onsubmit="app.handleSenhaEdit(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Senha Atual</label>
+                                <input type="password" class="form-control" id="perf-senha-atual" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nova Senha</label>
+                                <input type="password" class="form-control" id="perf-senha-nova" required>
+                            </div>
+                            <button type="submit" class="btn btn-warning"><i class="bi bi-lock me-2"></i>Alterar Senha</button>
+                        </form>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- View: Financeiro -->
+            <section id="view-financeiro" class="view-section">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Planos & Assinaturas</h2>
+                    <button class="btn btn-success" onclick="app.openModal('modalComprarPlano')"><i class="bi bi-cart-plus me-2"></i>Simular Checkout</button>
+                </div>
+
+                <div class="row g-4 mb-5 mt-2" id="planos-list-container"></div>
+
+                <div class="card p-3">
+                    <h5 class="card-title mb-3">Histórico de Assinaturas e Pagamentos</h5>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead><tr><th>ID Trans.</th><th>Email/Usuário</th><th>Plano</th><th>Data Pagamento</th><th>Método</th><th>Valor</th></tr></thead>
+                            <tbody id="table-body-pagamentos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div> <!-- End Main Container -->
+
+        <footer class="mt-5 pt-4 pb-4 border-top border-secondary text-center text-muted">
+            <small>EduPlatform © 2026 — Projeto Acadêmico | <a href="#" onclick="window.resetDB()" class="text-muted">Resetar Banco de Dados Local</a></small>
+        </footer>
+
+        <!-- Modals -->
+
+        <!-- Modal Nova Categoria -->
+        <div class="modal fade" id="modalNovaCategoria" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-folder-plus me-2 text-primary"></i>Nova Categoria</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-categoria" onsubmit="app.handleFormSubmit(event, 'categoria')"><div class="mb-3"><label class="form-label">Nome da Categoria</label><input type="text" class="form-control" id="cat-nome" required></div><div class="mb-3"><label class="form-label">Descrição</label><textarea class="form-control" id="cat-desc" rows="3"></textarea></div><button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Salvar</button></form></div></div></div>
+        </div>
+
+        <!-- Modal Nova Trilha -->
+        <div class="modal fade" id="modalNovaTrilha" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-map me-2 text-primary"></i>Nova Trilha</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-trilha" onsubmit="app.handleFormSubmit(event, 'trilha')"><div class="mb-3"><label class="form-label">Título da Trilha</label><input type="text" class="form-control" id="trilha-titulo" required></div><div class="mb-3"><label class="form-label">Categoria</label><select class="form-select" id="trilha-categoria" required></select></div><div class="mb-3"><label class="form-label">Descrição</label><textarea class="form-control" id="trilha-desc" rows="3"></textarea></div><button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Salvar</button></form></div></div></div>
+        </div>
+
+        <!-- Modal Novo Curso (Expandido) -->
+        <div class="modal fade" id="modalNovoCurso" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-plus-circle me-2 text-primary"></i>Novo Curso</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <form id="form-curso" onsubmit="app.handleFormSubmit(event, 'curso')">
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="form-label">Título do Curso</label>
+                                    <input type="text" class="form-control" id="curso-titulo" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Nível</label>
+                                    <select class="form-select" id="curso-nivel" required>
+                                        <option value="Iniciante">Iniciante</option>
+                                        <option value="Intermediário">Intermediário</option>
+                                        <option value="Avançado">Avançado</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Categoria</label>
+                                    <select class="form-select" id="curso-categoria" required></select>
+                                </div>
+                                <div class="col-md-6 mb-3" id="wrapper-instrutor">
+                                    <label class="form-label">Instrutor</label>
+                                    <select class="form-select" id="curso-instrutor" required></select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Card/Thumbnail URL (Opcional)</label>
+                                <input type="text" class="form-control" id="curso-thumb" placeholder="https://exemplo.com/imagem.png">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tags (separadas por vírgula)</label>
+                                <input type="text" class="form-control" id="curso-tags" placeholder="frontend, react, iniciante">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Preço (R$)</label>
+                                    <input type="number" step="0.01" class="form-control" id="curso-preco" placeholder="0.00" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Código do Curso</label>
+                                    <input type="text" class="form-control" id="curso-codigo" placeholder="Ex: DEV-101" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Breve Descrição (Card)</label>
+                                <input type="text" class="form-control" id="curso-desc" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descrição Completa</label>
+                                <textarea class="form-control" id="curso-desc-full" rows="5" placeholder="O que o aluno aprenderá..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Salvar Curso</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Novo Modulo -->
+        <div class="modal fade" id="modalNovoModulo" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-collection me-2 text-primary"></i>Novo Módulo</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-modulo" onsubmit="app.handleFormSubmit(event, 'modulo')"><div class="mb-3"><label class="form-label">Título do Módulo</label><input type="text" class="form-control" id="modulo-titulo" required></div><div class="mb-3"><label class="form-label">Descrição</label><textarea class="form-control" id="modulo-desc" rows="2" placeholder="O que este módulo cobre?"></textarea></div><div class="mb-3"><label class="form-label">Ordem</label><input type="number" class="form-control" id="modulo-ordem" required min="1"></div><button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Salvar</button></form></div></div></div>
+        </div>
+
+        <!-- Modal Nova Aula -->
+        <div class="modal fade" id="modalNovaAula" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-play-btn me-2 text-primary"></i>Nova Aula</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-aula" onsubmit="app.handleFormSubmit(event, 'aula')"><input type="hidden" id="aula-modulo-id"><div class="mb-3"><label class="form-label">Título da Aula</label><input type="text" class="form-control" id="aula-titulo" required></div><div class="mb-3"><label class="form-label">Tipo de Conteúdo</label><select class="form-select" id="aula-tipo" required><option value="Vídeo">Vídeo</option><option value="Texto">Texto</option><option value="Quiz">Quiz</option></select></div><div class="mb-3"><label class="form-label">URL do Conteúdo</label><input type="text" class="form-control" id="aula-url" required></div><div class="mb-3"><label class="form-label">Duração (Minutos)</label><input type="number" class="form-control" id="aula-duracao" required min="1"></div><div class="mb-3"><label class="form-label">Breve Descrição</label><textarea class="form-control" id="aula-desc" rows="2"></textarea></div><div class="mb-3"><label class="form-label">Ordem</label><input type="number" class="form-control" id="aula-ordem" required min="1"></div><button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Salvar</button></form></div></div></div>
+        </div>
+
+        <!-- Modal Novo Usuario (Admin) -->
+        <div class="modal fade" id="modalNovoUsuario" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-person-plus me-2 text-primary"></i>Criar Usuário</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-usuario" onsubmit="app.handleFormSubmit(event, 'usuario')"><div class="mb-3"><label class="form-label">Nome Completo</label><input type="text" class="form-control" id="admin-user-nome" required></div><div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="admin-user-email" required></div><div class="mb-3"><label class="form-label">Papel (Role)</label><select class="form-select" id="admin-user-role" required><option value="estudante">Estudante</option><option value="instrutor">Instrutor</option><option value="admin">Administrador</option></select></div><div class="mb-3"><label class="form-label">Senha</label><input type="password" class="form-control" id="admin-user-senha" required></div><button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-1"></i>Criar Conta</button></form></div></div></div>
+        </div>
+
+        <!-- Modal Nova Matrícula -->
+        <div class="modal fade" id="modalNovaMatricula" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-person-check me-2 text-primary"></i>Adicionar Matrícula Manual</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-matricula" onsubmit="app.handleFormSubmit(event, 'matricula')"><div class="mb-3"><label class="form-label">Selecione o Estudante</label><select class="form-select" id="matricula-estudante" required></select></div><div class="mb-3"><label class="form-label">Selecione o Curso</label><select class="form-select" id="matricula-curso" required></select></div><button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle me-1"></i>Confirmar Matrícula</button></form></div></div></div>
+        </div>
+
+        <!-- Modal Checkout Plano -->
+        <div class="modal fade" id="modalComprarPlano" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-cart-plus me-2 text-success"></i>Checkout de Assinatura</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="form-checkout" onsubmit="app.handleFormSubmit(event, 'checkout')"><div class="mb-3"><label class="form-label">Selecione o Plano</label><select class="form-select" id="checkout-plano" required></select></div><div class="mb-3"><label class="form-label">Método de Pagamento</label><select class="form-select" id="checkout-metodo" required><option value="Cartão de Crédito">Cartão de Crédito</option><option value="PIX">PIX</option><option value="Boleto">Boleto</option></select></div><button type="submit" class="btn btn-success w-100"><i class="bi bi-credit-card me-1"></i>Pagar e Assinar</button></form></div></div></div>
+        </div>
+
+        <!-- V3 MODALS -->
+
+        <!-- Modal Editar Curso -->
+        <div class="modal fade" id="modalEditarCurso" tabindex="-1">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-pencil-square me-2 text-warning"></i>Editar Curso</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body">
+                        <form id="form-editar-curso" onsubmit="app.salvarEdicaoCurso(event)">
+                            <input type="hidden" id="edit-curso-id">
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="form-label">Título do Curso</label>
+                                    <input type="text" class="form-control" id="edit-curso-titulo" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Nível</label>
+                                    <select class="form-select" id="edit-curso-nivel" required>
+                                        <option value="Iniciante">Iniciante</option>
+                                        <option value="Intermediário">Intermediário</option>
+                                        <option value="Avançado">Avançado</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Categoria</label>
+                                <select class="form-select" id="edit-curso-categoria" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Card/Thumbnail URL (Opcional)</label>
+                                <input type="text" class="form-control" id="edit-curso-thumb" placeholder="https://exemplo.com/imagem.png">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tags (separadas por vírgula)</label>
+                                <input type="text" class="form-control" id="edit-curso-tags" placeholder="frontend, react, iniciante">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Preço (R$)</label>
+                                    <input type="number" step="0.01" class="form-control" id="edit-curso-preco" placeholder="0.00" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Código do Curso</label>
+                                    <input type="text" class="form-control" id="edit-curso-codigo" placeholder="Ex: DEV-101" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Breve Descrição (Card)</label>
+                                <input type="text" class="form-control" id="edit-curso-desc" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descrição Completa</label>
+                                <textarea class="form-control" id="edit-curso-desc-full" rows="5" placeholder="O que o aluno aprenderá..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 text-dark fw-bold"><i class="bi bi-check2-circle me-1"></i>Salvar Alterações</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Checkout Curso Individual -->
+        <div class="modal fade" id="modalCheckoutCurso" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-primary">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title"><i class="bi bi-cart-check me-2"></i>Finalizar Compra</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <form id="form-compra-curso" onsubmit="app.processarCompraCurso(event)">
+                            <input type="hidden" id="compra-curso-id">
+                            
+                            <div class="card bg-dark border-secondary mb-4 p-3 text-center">
+                                <h5 class="text-primary mb-1" id="compra-curso-titulo">Nome do Curso</h5>
+                                <p class="text-muted small mb-3" id="compra-curso-codigo">CÓDIGO</p>
+                                <h3 class="fw-bold text-success mb-0">R$ <span id="compra-curso-preco">0.00</span></h3>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Método de Pagamento</label>
+                                <select class="form-select form-select-lg" id="compra-curso-metodo" required>
+                                    <option value="Cartão de Crédito">Cartão de Crédito (até 12x)</option>
+                                    <option value="PIX">PIX (Aprovação Imediata)</option>
+                                    <option value="Boleto">Boleto Bancário</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold shadow-sm">Confirmar Pagamento</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Visualizar Certificado Premium -->
+        <div class="modal fade" id="modalVerCertificado" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content" style="background: #fff; color: #111; border: 10px solid #2b2b2b;">
+                    <div class="modal-body p-5 position-relative text-center" style="background-image: url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill=%22none%22 fill-rule=%22evenodd%22%3E%3Cg fill=%22%239C92AC%22 fill-opacity=%220.05%22%3E%3Cpath d=%22M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');">
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" style="filter: none;"></button>
+                        
+                        <div class="border border-3 border-warning p-4" style="border-style: double !important;">
+                            <h1 class="display-3 fw-bold" style="font-family: 'Times New Roman', serif; color: #b8860b;">Certificado de Conclusão</h1>
+                            <p class="lead mt-4 mb-2">A plataforma EduPlatform certifica que</p>
+                            <h2 class="display-5 fw-bold text-uppercase border-bottom border-dark d-inline-block pb-2 mb-4" id="cert-aluno">NOME DO ALUNO</h2>
+                            
+                            <p class="lead mb-2">concluiu com êxito o curso</p>
+                            <h3 class="fw-bold text-primary mb-4" id="cert-curso">NOME DO CURSO</h3>
+                            
+                            <div class="row text-start mt-5">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Código do Curso:</strong> <span id="cert-codigo">--</span></p>
+                                    <p class="mb-1"><strong>Carga Horária:</strong> <span id="cert-horas">--</span>h</p>
+                                    <p class="mb-1"><strong>Data de Emissão:</strong> <span id="cert-data">--</span></p>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=EduPlatform" alt="QR Code" class="mb-2 opacity-75">
+                                    <p class="small text-muted mb-0">Código de Autenticidade:</p>
+                                    <code class="fs-6 text-dark fw-bold" id="cert-hash">CERT-XXXXX</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- UX Helper Events -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-view-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-view-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    const nb = document.getElementById('navbarNav');
+                    if(nb.classList.contains('show')) bootstrap.Collapse.getInstance(nb).hide();
+                });
+            });
+        });
+    </script>
+    
+    <!-- Modulo Principal ES Modules -->
+    <script type="module">
+        import { isLoggedIn, getCurrentUser } from './js/auth.js';
+        import { init } from './js/app.js';
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            const curUser = getCurrentUser();
+            // Mostra o app-wrapper adequado
+            document.getElementById('app-wrapper').style.display = 'block';
+            if (curUser.role === 'instrutor' && curUser.status === 'pendente') {
+                document.getElementById('view-pendente').style.display = 'flex';
+                document.getElementById('main-navbar').style.display = 'none';
+                document.getElementById('main-content').style.display = 'none';
+            } else {
+                document.getElementById('main-navbar').style.display = 'flex';
+                document.getElementById('main-content').style.display = 'block';
+                init(curUser);
+            }
+        });
+    </script>
+</body>
+</html>
